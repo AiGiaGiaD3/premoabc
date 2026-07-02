@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ghép Nhiệm Vụ TTT — GV Trợ Giảng</title>
+<style>
+  :root{
+    --brand-red:#D81E3E;
+    --brand-red-dark:#A9142E;
+    --brand-navy:#1B2A4A;
+    --brand-gold:#F2A93B;
+    --success:#27AE60;
+    --success-bg:#E8F8EF;
+    --danger:#E74C3C;
+    --danger-bg:#FDEAEA;
+    --text-primary:#20263A;
+    --text-secondary:#6B7280;
+    --bg-app:#F4F5F8;
+    --card-white:#FFFFFF;
+    --radius:14px;
+    --shadow-sm:0 2px 8px rgba(20,20,40,.08);
+    --shadow-md:0 8px 24px rgba(20,20,40,.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background:linear-gradient(180deg,#F4F5F8 0%,#EDEFF5 100%);
+    color:var(--text-primary);
+    overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+  }
+  /* cho phép chọn text trong khu vực có thể cuộn bình thường */
+  .scrollable{ -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+
+  .app{
+    max-width:960px; margin:0 auto; display:flex; flex-direction:column;
+    height:100vh; height:100dvh; overflow:hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen{ display:none; flex:1; flex-direction:column; min-height:0; }
+  .screen.active{ display:flex; }
+
+  /* ===== INTRO ===== */
+  #screen-intro{ padding:28px 20px 40px; align-items:center; justify-content:center; text-align:center; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .logo-badge{
+    width:72px; height:72px; border-radius:20px;
+    background:linear-gradient(135deg,var(--brand-red),var(--brand-red-dark));
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px;
+    box-shadow:var(--shadow-md);
+  }
+  .logo-badge svg{ width:38px; height:38px; }
+  .app-title{ font-size:1.5rem; font-weight:800; color:var(--brand-navy); margin:0 0 6px; line-height:1.3;}
+  .app-subtitle{ font-size:.95rem; color:var(--text-secondary); margin:0 0 26px; max-width:480px; }
+  .intro-card{
+    background:var(--card-white); border-radius:var(--radius); box-shadow:var(--shadow-sm);
+    padding:20px; max-width:480px; width:100%; margin-bottom:18px; text-align:left;
+  }
+  .intro-card h3{ margin:0 0 10px; font-size:1rem; color:var(--brand-navy); display:flex; align-items:center; gap:8px;}
+  .intro-steps{ margin:0; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:10px;}
+  .intro-steps li{ display:flex; gap:10px; font-size:.88rem; color:var(--text-primary); line-height:1.5;}
+  .step-num{
+    flex:0 0 24px; height:24px; border-radius:50%; background:var(--brand-navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700;
+  }
+  .mode-picker{ display:flex; gap:10px; max-width:480px; width:100%; margin-bottom:22px; }
+  .mode-btn{
+    flex:1; padding:14px 10px; border-radius:var(--radius); border:2px solid #E1E4EC; background:#fff;
+    cursor:pointer; font-family:inherit; transition:all .18s ease; text-align:left;
+  }
+  .mode-btn.selected{ border-color:var(--brand-red); background:#FFF5F6; box-shadow:var(--shadow-sm); }
+  .mode-btn .mode-icon{ font-size:1.3rem; }
+  .mode-btn .mode-name{ font-weight:700; font-size:.9rem; margin:4px 0 2px; color:var(--brand-navy); }
+  .mode-btn .mode-desc{ font-size:.76rem; color:var(--text-secondary); line-height:1.4;}
+
+  .btn{
+    font-family:inherit; font-weight:700; font-size:.95rem; letter-spacing:.2px;
+    border:none; border-radius:999px; padding:14px 32px; cursor:pointer;
+    min-height:48px; transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .btn:active{ transform:scale(.96); }
+  .btn-primary{ background:linear-gradient(135deg,var(--brand-red),var(--brand-red-dark)); color:#fff; box-shadow:0 6px 18px rgba(216,30,62,.35); }
+  .btn-ghost{ background:#fff; color:var(--brand-navy); border:2px solid #E1E4EC; }
+  .btn-block{ width:100%; max-width:480px; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  /* ===== TOP BAR (game screen) ===== */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; background:var(--card-white); box-shadow:var(--shadow-sm);
+    position:sticky; top:0; z-index:20;
+  }
+  .topbar-left{ display:flex; align-items:center; gap:10px; min-width:0;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:10px; border:none; background:#F1F2F6; color:var(--brand-navy);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; font-size:1rem;
+  }
+  .icon-btn:active{ transform:scale(.92); }
+  .round-title{ font-weight:800; font-size:.92rem; color:var(--brand-navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .round-sub{ font-size:.72rem; color:var(--text-secondary); }
+  .topbar-right{ display:flex; align-items:center; gap:8px; }
+  .timer-chip{
+    display:flex; align-items:center; gap:6px; background:var(--brand-navy); color:#fff;
+    padding:8px 12px; border-radius:999px; font-variant-numeric:tabular-nums; font-weight:700; font-size:.85rem;
+  }
+
+  /* progress dots for 3 buoi */
+  .buoi-progress{ display:flex; gap:5px; padding:8px 16px 0; }
+  .buoi-dot{ flex:1; height:6px; border-radius:4px; background:#E1E4EC; overflow:hidden; }
+  .buoi-dot-fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--brand-gold),var(--brand-red)); transition:width .3s ease; }
+
+  /* ===== GAME BOARD ===== */
+  #screen-game{ padding-bottom:0; }
+  .board-wrap{ flex:1; display:flex; flex-direction:column; min-height:0; }
+  .instructions-banner{
+    margin:12px 16px 0; padding:10px 14px; background:#FFF7E8; border:1px dashed var(--brand-gold);
+    border-radius:10px; font-size:.8rem; color:#7A5300; display:flex; gap:8px; align-items:flex-start;
+    flex:0 0 auto;
+  }
+  /* Vùng cuộn DUY NHẤT chứa cả "Chủ đề" và "Nhiệm vụ" — tránh cuộn ngang lồng trong
+     cuộn dọc (rất khó thao tác trên cảm ứng vì các thẻ che gần hết vùng có thể vuốt). */
+  .game-scroll{
+    flex:1; min-height:0; overflow-y:auto; padding:12px 16px calc(16px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
+  .section-label{ font-size:.72rem; font-weight:700; color:var(--text-secondary); margin:4px 0 8px; display:flex; justify-content:space-between; align-items:center;}
+  .topic-grid{
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:20px;
+  }
+  @media (min-width:640px){ .topic-grid{ grid-template-columns:repeat(3,1fr);} }
+  @media (min-width:900px){ .topic-grid{ grid-template-columns:repeat(3,1fr); gap:12px;} }
+
+  .topic-card{
+    position:relative; background:var(--card-white); border-radius:12px; border:2px dashed #D6D9E3;
+    padding:10px 10px 12px; min-height:104px; display:flex; flex-direction:column; justify-content:space-between;
+    transition:border-color .15s ease, background .15s ease, transform .12s ease;
+  }
+  .topic-card .topic-name{ font-weight:700; font-size:.8rem; color:var(--brand-navy); line-height:1.3;}
+  .topic-card .topic-tag{ font-size:.62rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; display:block;}
+  .topic-card .drop-hint{ font-size:.68rem; color:#B9BEC9; margin-top:6px; }
+  .topic-card.drag-over{ border-color:var(--brand-gold); background:#FFF9EE; transform:scale(1.02); }
+  .topic-card.filled{
+    border-style:solid; border-color:var(--success); background:var(--success-bg);
+  }
+  .topic-card.filled .task-text{ font-size:.72rem; color:#1B4D33; line-height:1.35; margin-top:2px; }
+  .topic-card.filled .check-badge{
+    position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%;
+    background:var(--success); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.65rem;
+  }
+  .topic-card.shake{ animation:shakeCard .4s ease; border-color:var(--danger); background:var(--danger-bg); }
+  .topic-card.selectable{ cursor:pointer; }
+  .topic-card.selectable:active{ transform:scale(.97); }
+  @keyframes shakeCard{
+    0%,100%{ transform:translateX(0); } 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);} 80%{transform:translateX(4px);}
+  }
+  .more-btn{
+    align-self:flex-end; margin-top:6px; font-size:.65rem; color:var(--brand-red); background:none; border:none;
+    font-weight:700; cursor:pointer; padding:2px 0;
+  }
+
+  /* ===== TRAY (draggable chips) ===== */
+  .tray{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+
+  .task-chip{
+    flex:0 0 auto; width:calc(50% - 4px); max-width:220px; background:#fff; border:2px solid var(--brand-navy);
+    color:var(--brand-navy); border-radius:12px; padding:10px 12px; font-size:.76rem; font-weight:600;
+    line-height:1.3; cursor:grab; touch-action:none; user-select:none;
+    box-shadow:0 2px 6px rgba(27,42,74,.15);
+    transition:box-shadow .15s ease, opacity .15s ease;
+    position:relative;
+  }
+  @media (min-width:520px){ .task-chip{ width:calc(33.333% - 6px); } }
+  .task-chip.selected{ border-color:var(--brand-gold); box-shadow:0 0 0 3px rgba(242,169,59,.35); }
+  .task-chip.dragging{
+    position:fixed; z-index:999; pointer-events:none; box-shadow:var(--shadow-md);
+    transform:scale(1.06) rotate(-1.5deg); cursor:grabbing;
+  }
+  .task-chip.placed{ display:none; }
+  .task-chip .grip{ font-size:.6rem; color:#B9BEC9; display:block; margin-bottom:2px;}
+
+  /* ===== OVERLAY (round complete / final / detail) ===== */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,20,35,.55); backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .overlay.active{ display:flex; }
+  .overlay-card{
+    background:#fff; border-radius:20px; padding:26px 22px; max-width:420px; width:100%;
+    box-shadow:var(--shadow-md); text-align:center; max-height:88vh; overflow-y:auto;
+  }
+  .overlay-card h2{ margin:6px 0 4px; font-size:1.2rem; color:var(--brand-navy); }
+  .overlay-card p{ margin:0 0 16px; font-size:.85rem; color:var(--text-secondary); }
+  .stars{ font-size:1.8rem; letter-spacing:4px; margin:6px 0 14px; }
+  .stat-row{ display:flex; justify-content:space-around; margin:14px 0 20px; }
+  .stat{ display:flex; flex-direction:column; }
+  .stat-value{ font-size:1.15rem; font-weight:800; color:var(--brand-navy); }
+  .stat-label{ font-size:.68rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.3px;}
+  .overlay-actions{ display:flex; flex-direction:column; gap:10px; }
+
+  .detail-text{ text-align:left; font-size:.82rem; color:var(--text-primary); line-height:1.6; background:#F7F8FB; border-radius:10px; padding:12px 14px; margin-bottom:16px; white-space:pre-line;}
+
+  .summary-list{ text-align:left; display:flex; flex-direction:column; gap:10px; margin:0 0 18px; max-height:44vh; overflow-y:auto; }
+  .summary-item{ background:#F7F8FB; border-radius:10px; padding:10px 12px; }
+  .summary-item .s-topic{ font-weight:700; font-size:.8rem; color:var(--brand-navy); margin-bottom:3px;}
+  .summary-item .s-task{ font-size:.75rem; color:var(--text-primary); line-height:1.4;}
+  .summary-item .s-buoi{ display:inline-block; font-size:.6rem; font-weight:700; color:#fff; background:var(--brand-red); padding:2px 7px; border-radius:999px; margin-bottom:5px;}
+
+  /* feedback toast */
+  .toast{
+    position:fixed; left:50%; top:14px; transform:translateX(-50%) translateY(-20px); opacity:0;
+    background:var(--brand-navy); color:#fff; padding:10px 18px; border-radius:999px; font-size:.82rem; font-weight:600;
+    z-index:200; box-shadow:var(--shadow-md); transition:transform .25s ease, opacity .25s ease; pointer-events:none;
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.correct{ background:var(--success); }
+  .toast.wrong{ background:var(--danger); }
+
+  /* confetti */
+  .confetti-piece{ position:fixed; top:-12px; border-radius:2px; z-index:150; pointer-events:none; }
+
+  footer.credits{ text-align:center; font-size:.66rem; color:#A6ABB8; padding:10px 0 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SCREEN: INTRO ============ -->
+  <section id="screen-intro" class="screen active">
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h6v6H4V7Zm10 4h6v6h-6v-6ZM7 15l4 4M17 5l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1 class="app-title">Ghép Nhiệm Vụ TTT<br>Nhà Quản Lý Tương Lai</h1>
+    <p class="app-subtitle">Trò chơi kéo-thả dành cho GV trợ giảng: ghép đúng nhiệm vụ vào từng chủ đề huấn luyện của Bootcamp Pre-MOA.</p>
+
+    <div class="intro-card">
+      <h3>🎯 Cách chơi</h3>
+      <ol class="intro-steps">
+        <li><span class="step-num">1</span><span>Mỗi buổi có các ô <b>chủ đề huấn luyện</b> cố định hiển thị phía trên.</span></li>
+        <li><span class="step-num">2</span><span>Kéo (hoặc chạm chọn) ô <b>nhiệm vụ</b> phía dưới, thả đúng vào ô chủ đề tương ứng.</span></li>
+        <li><span class="step-num">3</span><span>Ghép đúng cả 3 buổi để hoàn thành trò chơi và xem tổng kết vai trò GV trợ giảng.</span></li>
+      </ol>
+    </div>
+
+    <div class="mode-picker" id="modePicker">
+      <button class="mode-btn selected" data-mode="thi">
+        <div class="mode-icon">⏱️</div>
+        <div class="mode-name">Chế độ Thi đấu</div>
+        <div class="mode-desc">Tính giờ & tính sao — phù hợp thi đua giữa các GV trợ giảng.</div>
+      </button>
+      <button class="mode-btn" data-mode="luyen">
+        <div class="mode-icon">🧘</div>
+        <div class="mode-name">Chế độ Luyện tập</div>
+        <div class="mode-desc">Không tính giờ, có thể xem gợi ý — phù hợp tự học trước lớp.</div>
+      </button>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnStart">Bắt đầu — Buổi 1</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-ghost btn-block" id="btnHowDrag">Laptop/chuột khó kéo? Xem cách chạm-chọn</button>
+    <footer class="credits">Learning Tool nội bộ — Pre-MOA Bootcamp • GV Trợ Giảng</footer>
+  </section>
+
+  <!-- ============ SCREEN: GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btnHome" title="Về màn hình đầu">⌂</button>
+        <div>
+          <div class="round-title" id="roundTitle">Buổi 1</div>
+          <div class="round-sub" id="roundSub">0/6 chủ đề đã ghép</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="btnSound" title="Bật/tắt âm thanh">🔇</button>
+        <div class="timer-chip">⏱ <span id="timerDisplay">00:00</span></div>
+      </div>
+    </div>
+    <div class="buoi-progress">
+      <div class="buoi-dot"><div class="buoi-dot-fill" id="dotFill1"></div></div>
+      <div class="buoi-dot"><div class="buoi-dot-fill" id="dotFill2"></div></div>
+      <div class="buoi-dot"><div class="buoi-dot-fill" id="dotFill3"></div></div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="instructions-banner">💡 <span>Kéo thẻ nhiệm vụ, thả đúng vào ô chủ đề — hoặc bấm chọn thẻ rồi bấm vào ô chủ đề nếu dùng chuột/trackpad.</span></div>
+      <div class="game-scroll" id="gameScroll">
+        <div class="section-label"><span>🗂️ Chủ đề huấn luyện</span></div>
+        <div class="topic-grid" id="topicGrid"></div>
+        <div class="section-label"><span>📋 Nhiệm vụ cần ghép</span><span id="trayCount"></span></div>
+        <div class="tray" id="tray"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Overlay: chi tiết nhiệm vụ khi bấm "Xem thêm" -->
+<div class="overlay" id="overlayDetail">
+  <div class="overlay-card">
+    <h2 id="detailTitle">Chi tiết</h2>
+    <div class="detail-text" id="detailBody"></div>
+    <button class="btn btn-primary btn-block" id="btnCloseDetail">Đóng</button>
+  </div>
+</div>
+
+<!-- Overlay: hoàn thành 1 buổi -->
+<div class="overlay" id="overlayRound">
+  <div class="overlay-card">
+    <div style="font-size:2.4rem;">🎉</div>
+    <h2 id="roundDoneTitle">Hoàn thành Buổi 1!</h2>
+    <p>Bạn đã ghép đúng toàn bộ nhiệm vụ của buổi này.</p>
+    <div class="stars" id="roundStars">⭐⭐⭐</div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-value" id="roundTime">00:00</div><div class="stat-label">Thời gian</div></div>
+      <div class="stat"><div class="stat-value" id="roundMistakes">0</div><div class="stat-label">Lần ghép sai</div></div>
+    </div>
+    <div class="overlay-actions">
+      <button class="btn btn-primary btn-block" id="btnNextRound">Tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay: hoàn thành toàn bộ game -->
+<div class="overlay" id="overlayFinal">
+  <div class="overlay-card">
+    <div style="font-size:2.6rem;">🏆</div>
+    <h2>Hoàn thành 3 buổi!</h2>
+    <p>Bạn đã nắm được toàn bộ nhiệm vụ của GV trợ giảng trong khóa Bootcamp Pre-MOA.</p>
+    <div class="stars" id="finalStars">⭐⭐⭐</div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-value" id="finalTime">00:00</div><div class="stat-label">Tổng thời gian</div></div>
+      <div class="stat"><div class="stat-value" id="finalMistakes">0</div><div class="stat-label">Tổng lần sai</div></div>
+      <div class="stat"><div class="stat-value" id="finalAccuracy">100%</div><div class="stat-label">Độ chính xác</div></div>
+    </div>
+    <div class="overlay-actions">
+      <button class="btn btn-ghost btn-block" id="btnViewSummary">Xem lại toàn bộ nhiệm vụ</button>
+      <button class="btn btn-primary btn-block" id="btnReplay">Chơi lại từ đầu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay: bảng tổng hợp toàn bộ -->
+<div class="overlay" id="overlaySummary">
+  <div class="overlay-card">
+    <h2>📋 Tổng hợp nhiệm vụ GV trợ giảng</h2>
+    <div class="summary-list" id="summaryList"></div>
+    <button class="btn btn-primary btn-block" id="btnCloseSummary">Đóng</button>
+  </div>
+</div>
+
+<!-- Overlay: hướng dẫn chạm-chọn -->
+<div class="overlay" id="overlayHowDrag">
+  <div class="overlay-card">
+    <h2>👆 Chạm-chọn thay vì kéo</h2>
+    <div class="detail-text">Nếu dùng chuột laptop/trackpad thấy khó kéo-thả mượt, bạn có thể:
+1. Bấm (click) 1 lần vào thẻ nhiệm vụ — thẻ sẽ sáng viền vàng.
+2. Bấm tiếp vào ô chủ đề bạn muốn ghép.
+Hệ thống sẽ tự kiểm tra đúng/sai như khi kéo-thả bình thường. Cách kéo-thả bằng chuột/ngón tay vẫn hoạt động song song, dùng cách nào tiện hơn tuỳ bạn.</div>
+    <button class="btn btn-primary btn-block" id="btnCloseHowDrag">Đã hiểu</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   DỮ LIỆU: 3 buổi, mỗi buổi gồm các chủ đề (ô cố định)
+   và nhiệm vụ tương ứng (ô mảnh ghép) — trích từ tài liệu
+   "Hướng dẫn dành cho GV trợ giảng" bản đã chỉnh sửa.
+   ========================================================= */
+const ROUNDS = [
+  {
+    buoi: 1,
+    label: 'Buổi 1',
+    topics: [
+      { id:'b1-1', topic:'Hướng dẫn & tạo thói quen học tập',
+        task:'Theo sát toàn nhóm, điểm danh (ký tên + chụp hình) và báo cáo GV chính nếu có HV không tham gia',
+        detail:'Thúc đẩy tinh thần tham gia học tập, đóng góp ý kiến. Đảm bảo HV hiểu rõ hướng dẫn từ GV chính, diễn dịch làm rõ khi cần. Giữ gìn công cụ học tập và hoàn thành các bài tập cuối buổi.' },
+      { id:'b1-2', topic:'Chia nhóm',
+        task:'Tặng sổ "To Do List" cho trưởng nhóm và ổn định nhóm theo đúng phân công từ GV chính',
+        detail:'GV trợ giảng tặng quyển "To Do list" cho trưởng nhóm nhằm ghi nhận tinh thần xung phong; không tự ý thay đổi thành viên/số lượng nhóm.' },
+      { id:'b1-3', topic:'Xây Tháp',
+        task:'Giám sát đúng số người theo phân công, hỗ trợ đúc kết thông điệp và rung chuông khi hết giờ',
+        detail:'Nhận đúng bộ công cụ "Xây tháp" theo phân công từ GV chính. Giám sát số thành viên thực hiện đúng; hỗ trợ nhóm đúc kết thông điệp kết nối vào nội dung bài giảng; rung chuông khi GV chính báo hết giờ.' },
+      { id:'b1-4', topic:'Thiết lập kênh liên lạc nhóm',
+        task:'Tạo nhóm Zalo, gửi ảnh điểm danh đầu/cuối buổi và các nhiệm vụ học tập trong giờ giải lao',
+        detail:'Tạo Zalo nhóm nhỏ (GV trợ giảng + HV) và đưa vào nhóm lớn cả lớp. Gửi hình ảnh điểm danh (có Timemark) đầu & cuối buổi, cùng thông tin nhiệm vụ học tập được giao mỗi buổi.' },
+      { id:'b1-5', topic:'Tháo gỡ niềm tin giới hạn - CLEAR',
+        task:'Hướng dẫn HV chọn 1 niềm tin giới hạn và theo sát trả lời các câu hỏi trong công cụ CLEAR (trang 14)',
+        detail:'Hướng dẫn HV tự chọn 1 niềm tin giới hạn đang có trong công việc hiện nay. Theo sát giúp HV hiểu rõ các câu hỏi trong bảng công cụ, động viên HV thực hiện bài tập.' },
+      { id:'b1-6', topic:'Cài đặt niềm tin sức mạnh - POWER',
+        task:'Theo sát HV hoàn thành công cụ POWER (trang 16), tiếp nối ngay sau CLEAR',
+        detail:'Nội dung tiếp nối dựa trên phần đã thực hiện ở trang 14. Theo sát giúp HV hiểu rõ các câu hỏi trong bảng công cụ tự cài đặt niềm tin sức mạnh, động viên HV thực hiện bài tập.' },
+    ]
+  },
+  {
+    buoi: 2,
+    label: 'Buổi 2',
+    topics: [
+      { id:'b2-1', topic:'Chân dung TVV tiềm năng - CCTTP',
+        task:'Mời HV nhắc lại đủ 5 tiêu chí, đối chiếu tài liệu trang 22-23 nếu HV quên',
+        detail:'Giúp HV nhớ 5 tiêu chí chân dung TVV tiềm năng. GV trợ giảng mời ngẫu nhiên 2-3 HV nhắc lại trước khi chuyển sang hoạt động tiếp theo.' },
+      { id:'b2-2', topic:'Các nguồn TVV tiềm năng',
+        task:'Đôn đốc HV hoàn thành tối thiểu 5 dòng/cột (3 cột đầu) và rung chuông khi cả nhóm xong',
+        detail:'Đôn đốc HV hoàn thành bài tập cá nhân trang 25. Số lượng tối thiểu ở mỗi cột theo hướng dẫn GV chính (05 dòng/cột), hoàn thành 3 cột đầu tiên. Toàn nhóm hoàn thành thì rung chuông khích lệ.' },
+      { id:'b2-3', topic:'Tiến trình KNOW-LIKE-TRUST',
+        task:'Phát bộ 10 thẻ, giấy A1, hướng dẫn nhóm đúc kết thông điệp liên kết vào công việc tuyển dụng',
+        detail:'Phát bộ 10 thẻ (trong giỏ công cụ), băng keo, giấy A1. Nhắc lại hướng dẫn của GV chính; hướng dẫn nhóm suy ngẫm thông điệp liên kết vào hoạt động bán và tuyển dụng; rung chuông khi hoàn thành.' },
+      { id:'b2-4', topic:'Quy trình 6 bước RESORT',
+        task:'Cùng nhóm điểm lại đủ 6 bước đúng thứ tự (trang 31-33), mời 1 HV nhắc lại toàn bộ quy trình',
+        detail:'Giúp HV hiểu rõ cách triển khai ở từng bước của quy trình 6 bước RESORT theo đúng thứ tự trong tài liệu.' },
+      { id:'b2-5', topic:'4 tử huyệt cảm xúc',
+        task:'Hướng dẫn nhóm chia giấy A1 thành 4 ô, nhận diện tử huyệt và đúc kết cách vận dụng trong tuyển dụng',
+        detail:'Hướng dẫn nhóm khi GV chính DEMO 4 tử huyệt cảm xúc: chia giấy A1 thành 4 ô, nhận diện tử huyệt của nhóm, đúc kết cách vận dụng. Chụp ảnh gửi Zalo; hướng dẫn bài tập cá nhân trang 35.' },
+      { id:'b2-6', topic:'Thực hành viết câu chuyện BAP & 4 tử huyệt cảm xúc',
+        task:'Theo sát từng HV soạn kịch bản BAP kết hợp tử huyệt cảm xúc, giám sát Role play',
+        detail:'Giúp HV hiểu rõ các đề mục bài tập; theo sát từng HV đảm bảo biết đưa tử huyệt cảm xúc vào 3 bước BAP; HV soạn được kịch bản. Giám sát Role play dùng chính kịch bản vừa xây dựng.' },
+    ]
+  },
+  {
+    buoi: 3,
+    label: 'Buổi 3',
+    topics: [
+      { id:'b3-1', topic:'Hoạt động ôn luyện kiến thức',
+        task:'Gợi ý nhóm vẽ bức tranh tổng hợp kiến thức đã học, bố cục dễ nhìn dễ nhớ',
+        detail:'Hoạt động "Vẽ bức tranh kiến thức đã học". GV trợ giảng gợi ý các nhóm cung cấp nội dung đã học càng chi tiết càng tốt, các thành viên cùng nhau tham gia.' },
+      { id:'b3-2', topic:'Mục tiêu 2026 & Kế hoạch hành động 30 ngày',
+        task:'Giám sát, đôn đốc HV viết mục tiêu rõ ràng cụ thể trong vai trò Nhà Quản Lý (trang 42)',
+        detail:'GV giám sát & đôn đốc việc viết xuống, tập trung vào công việc của Nhà QL TVV. Gợi ý giúp mục tiêu rõ ràng và cụ thể.' },
+      { id:'b3-3', topic:'BOILER ROOM — Bước 1: Chuẩn bị bảng',
+        task:'Kẻ bảng A1 ghi tên nhóm và tên từng thành viên, dán tại khu vực nhóm',
+        detail:'Kẻ bảng A1, ghi rõ tên nhóm, dán ngay khu vực nhóm. Cột đứng gồm 2 cột (tên thành viên; đánh dấu cuộc gọi thành công); hàng ngang ghi thông tin thành viên nhóm.' },
+      { id:'b3-4', topic:'BOILER ROOM — Bước 2: Chuẩn bị danh sách & kịch bản',
+        task:'Chọn UVTN ưu tiên, vẽ Form-KQ và chuẩn bị kịch bản mời tham gia BOP',
+        detail:'Thành viên mang DS-UVTN đã thực hiện; chọn ra những UVTN ưu tiên tiếp cận sớm. Vẽ bảng theo dõi kết quả theo Form-KQ gọi Boiler Room; chuẩn bị kịch bản tiếp cận xin hẹn giới thiệu cơ hội nghề nghiệp qua buổi BOP.' },
+      { id:'b3-5', topic:'BOILER ROOM — Bước 3: Triển khai gọi',
+        task:'Rung chuông và đánh dấu ngay vào bảng A1 mỗi khi có cuộc hẹn thành công',
+        detail:'Thành viên gọi cho UVTN xin hẹn, mời tham gia BOP. QL ghi rõ cuộc hẹn thành công theo Form-KQ. Mỗi cuộc hẹn thành công: GV rung to chuông, đánh dấu vào tờ A1 của nhóm; ghi kết quả từng cá nhân & toàn nhóm.' },
+      { id:'b3-6', topic:'BOILER ROOM — Bước 4: Tổng kết & báo cáo',
+        task:'Chụp ảnh kết quả gửi nhóm Zalo và hướng dẫn QL nhập số liệu vào link BTC',
+        detail:'Chụp ảnh tờ A1 ghi kết quả toàn nhóm gửi vào group Zalo nhóm nhỏ & nhóm lớn. Hướng dẫn các QL vào link được gửi từ BTC, nhập thông tin & số liệu cuộc gọi xin hẹn thành công.' },
+    ]
+  }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  mode: 'thi',                // 'thi' | 'luyen'
+  roundIndex: 0,
+  matchedIds: new Set(),      // id các topic đã ghép đúng trong round hiện tại
+  mistakesThisRound: 0,
+  totalMistakes: 0,
+  startTime: null,
+  elapsedMs: 0,
+  timerInterval: null,
+  roundStartMs: 0,
+  roundTimes: [],
+  soundOn: false,
+  selectedChipId: null,       // cho chế độ tap-to-select
+  dragging: null,             // { pointerId, chipEl, taskId, offsetX, offsetY, originParent, originNext }
+  autoScrollRAF: null,
+};
+
+const el = (id) => document.getElementById(id);
+const $topicGrid = el('topicGrid');
+const $tray = el('tray');
+const $gameScroll = el('gameScroll');
+
+/* =========================================================
+   UTIL: timer
+   ========================================================= */
+function fmtTime(ms){
+  const totalSec = Math.floor(ms/1000);
+  const m = String(Math.floor(totalSec/60)).padStart(2,'0');
+  const s = String(totalSec%60).padStart(2,'0');
+  return `${m}:${s}`;
+}
+function startTimer(){
+  stopTimer();
+  state.startTime = performance.now() - state.elapsedMs;
+  state.timerInterval = setInterval(()=>{
+    state.elapsedMs = performance.now() - state.startTime;
+    el('timerDisplay').textContent = fmtTime(state.elapsedMs);
+  }, 250);
+}
+function stopTimer(){
+  if(state.timerInterval){ clearInterval(state.timerInterval); state.timerInterval = null; }
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimeout = null;
+function showToast(type, message){
+  const t = el('toast');
+  t.textContent = message;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=>{ t.classList.remove('show'); }, 1400);
+}
+
+/* =========================================================
+   ÂM THANH (WebAudio đơn giản, không cần file mp3)
+   ========================================================= */
+let audioCtx = null;
+function playTone(freq, duration, type='sine'){
+  if(!state.soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  }catch(e){ /* im lặng nếu trình duyệt chặn AudioContext */ }
+}
+function soundCorrect(){ playTone(880,.12); setTimeout(()=>playTone(1180,.15),90); }
+function soundWrong(){ playTone(180,.22,'sawtooth'); }
+function soundComplete(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,.18),i*110)); }
+
+function vibrate(pattern){ if(navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
+
+/* =========================================================
+   CONFETTI (đơn giản, không thư viện ngoài)
+   ========================================================= */
+function triggerConfetti(){
+  const colors = ['#D81E3E','#F2A93B','#27AE60','#3498DB','#1B2A4A'];
+  for(let i=0;i<46;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const size = 6 + Math.random()*6;
+    p.style.width = size+'px'; p.style.height = (size*0.5+4)+'px';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.left = (Math.random()*100)+'vw';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    p.style.animation = `confettiFall ${1.4+Math.random()*1.6}s cubic-bezier(.25,.46,.45,.94) forwards`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3200);
+  }
+}
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `@keyframes confettiFall{ to{ transform:translateY(100vh) rotate(540deg); opacity:.2; } }`;
+document.head.appendChild(styleSheet);
+
+/* =========================================================
+   RENDER: board của round hiện tại
+   ========================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function currentRound(){ return ROUNDS[state.roundIndex]; }
+
+function renderRound(){
+  const round = currentRound();
+  state.matchedIds = new Set();
+  state.mistakesThisRound = 0;
+  state.roundStartMs = state.elapsedMs;
+
+  el('roundTitle').textContent = round.label;
+  updateRoundSub();
+  updateDots();
+
+  // Topic cards (ô cố định)
+  $topicGrid.innerHTML = '';
+  round.topics.forEach(t=>{
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.dataset.id = t.id;
+    card.innerHTML = `
+      <div>
+        <span class="topic-tag">Chủ đề</span>
+        <div class="topic-name">${t.topic}</div>
+      </div>
+      <div class="drop-hint">Thả nhiệm vụ vào đây</div>
+    `;
+    card.addEventListener('click', ()=> onTopicTap(t.id));
+    $topicGrid.appendChild(card);
+  });
+
+  // Task chips (ô mảnh ghép) — thứ tự xáo trộn
+  $tray.innerHTML = '';
+  shuffle(round.topics).forEach(t=>{
+    const chip = document.createElement('div');
+    chip.className = 'task-chip';
+    chip.dataset.id = t.id;
+    chip.innerHTML = `<span class="grip">⠿ kéo hoặc chạm</span>${t.task}`;
+    attachDragHandlers(chip);
+    $tray.appendChild(chip);
+  });
+  updateTrayCount();
+}
+
+function updateRoundSub(){
+  const round = currentRound();
+  el('roundSub').textContent = `${state.matchedIds.size}/${round.topics.length} chủ đề đã ghép`;
+}
+function updateTrayCount(){
+  const round = currentRound();
+  el('trayCount').textContent = `Còn lại: ${round.topics.length - state.matchedIds.size}`;
+}
+function updateDots(){
+  [1,2,3].forEach((n,idx)=>{
+    const fill = el('dotFill'+n);
+    if(idx < state.roundIndex) fill.style.width = '100%';
+    else if(idx === state.roundIndex) fill.style.width = (state.matchedIds.size / currentRound().topics.length * 100) + '%';
+    else fill.style.width = '0%';
+  });
+}
+
+/* =========================================================
+   LOGIC: xử lý ghép đúng/sai
+   ========================================================= */
+function attemptMatch(taskId, topicId, chipEl){
+  const round = currentRound();
+  const topicCard = $topicGrid.querySelector(`.topic-card[data-id="${topicId}"]`);
+  if(!topicCard || topicCard.classList.contains('filled')) return;
+
+  if(taskId === topicId){
+    // ĐÚNG
+    const t = round.topics.find(x=>x.id===topicId);
+    topicCard.classList.add('filled');
+    topicCard.innerHTML = `
+      <div class="check-badge">✓</div>
+      <div>
+        <span class="topic-tag">Chủ đề</span>
+        <div class="topic-name">${t.topic}</div>
+        <div class="task-text">${t.task}</div>
+      </div>
+      <button class="more-btn" type="button">Xem chi tiết →</button>
+    `;
+    topicCard.classList.add('selectable');
+    topicCard.querySelector('.more-btn').addEventListener('click',(e)=>{
+      e.stopPropagation(); openDetail(t.topic, t.detail);
+    });
+    topicCard.addEventListener('click',(e)=>{
+      if(e.target.closest('.more-btn')) return;
+      openDetail(t.topic, t.detail);
+    });
+
+    state.matchedIds.add(topicId);
+    if(chipEl){ chipEl.classList.add('placed'); }
+    state.selectedChipId = null;
+    clearChipSelection();
+
+    showToast('correct', '✓ Chính xác!');
+    soundCorrect(); vibrate(30);
+    updateRoundSub(); updateTrayCount(); updateDots();
+
+    if(state.matchedIds.size === round.topics.length){
+      setTimeout(onRoundComplete, 420);
+    }
+  } else {
+    // SAI
+    state.mistakesThisRound++;
+    state.totalMistakes++;
+    topicCard.classList.add('shake');
+    setTimeout(()=>topicCard.classList.remove('shake'), 420);
+    showToast('wrong', '✗ Chưa đúng, thử lại nhé!');
+    soundWrong(); vibrate([20,40,20]);
+    state.selectedChipId = null;
+    clearChipSelection();
+  }
+}
+
+function clearChipSelection(){
+  $tray.querySelectorAll('.task-chip.selected').forEach(c=>c.classList.remove('selected'));
+}
+
+/* --- Chế độ tap-to-select (thân thiện laptop/trackpad) --- */
+function onChipTap(taskId, chipEl){
+  if(chipEl.classList.contains('placed')) return;
+  if(state.selectedChipId === taskId){
+    state.selectedChipId = null;
+    clearChipSelection();
+    return;
+  }
+  state.selectedChipId = taskId;
+  clearChipSelection();
+  chipEl.classList.add('selected');
+}
+function onTopicTap(topicId){
+  if(!state.selectedChipId) return;
+  const chipEl = $tray.querySelector(`.task-chip[data-id="${state.selectedChipId}"]`);
+  attemptMatch(state.selectedChipId, topicId, chipEl);
+}
+
+/* =========================================================
+   DRAG & DROP — Pointer Events (mượt trên chuột + cảm ứng)
+   ========================================================= */
+function attachDragHandlers(chip){
+  chip.addEventListener('pointerdown', onPointerDown);
+}
+
+function onPointerDown(e){
+  const chip = e.currentTarget;
+  if(chip.classList.contains('placed')) return;
+  e.preventDefault();
+
+  const rect = chip.getBoundingClientRect();
+  const placeholder = document.createElement('div');
+  placeholder.style.width = rect.width+'px';
+  placeholder.style.height = rect.height+'px';
+  placeholder.style.flex = '0 0 auto';
+  chip.parentNode.insertBefore(placeholder, chip.nextSibling);
+
+  state.dragging = {
+    pointerId: e.pointerId,
+    chipEl: chip,
+    taskId: chip.dataset.id,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+    placeholder,
+    width: rect.width,
+    startX: e.clientX,
+    startY: e.clientY,
+    moved: false,
+  };
+
+  chip.classList.add('dragging');
+  chip.style.width = rect.width+'px';
+  chip.style.left = rect.left+'px';
+  chip.style.top = rect.top+'px';
+  document.body.appendChild(chip);
+  // setPointerCapture PHẢI gọi SAU khi re-parent chip vào body, nếu không
+  // trình duyệt sẽ nhả capture khi element đổi cha, khiến pointerup bị "mất"
+  // (rơi vào document.body) và thao tác kéo-thả bị đứng.
+  chip.setPointerCapture(e.pointerId);
+
+  chip.addEventListener('pointermove', onPointerMove);
+  chip.addEventListener('pointerup', onPointerUp);
+  chip.addEventListener('pointercancel', onPointerUp);
+}
+
+const TAP_THRESHOLD = 8; // px — dưới ngưỡng này coi là "chạm chọn", không phải kéo
+
+/* --- Tự động cuộn khi kéo tới gần mép trên/dưới vùng nội dung ---
+   Xử lý trường hợp màn hình quá nhỏ khiến ô nhiệm vụ & ô chủ đề không
+   thể cùng hiển thị: giữ chip gần mép, vùng nội dung tự cuộn tới đích. */
+const EDGE_ZONE = 56;      // px tính từ mép trên/dưới #gameScroll
+const MAX_SCROLL_SPEED = 14; // px mỗi khung hình
+
+function updateHoverHighlight(clientX, clientY, chipEl){
+  chipEl.style.visibility = 'hidden';
+  const under = document.elementFromPoint(clientX, clientY);
+  chipEl.style.visibility = 'visible';
+  const overCard = under && under.closest ? under.closest('.topic-card') : null;
+  $topicGrid.querySelectorAll('.topic-card.drag-over').forEach(c=>{
+    if(c !== overCard) c.classList.remove('drag-over');
+  });
+  if(overCard && !overCard.classList.contains('filled')){
+    overCard.classList.add('drag-over');
+  }
+  return overCard;
+}
+
+function updateAutoScroll(clientY){
+  if(!state.dragging) return;
+  const rect = $gameScroll.getBoundingClientRect();
+  let speed = 0;
+  if(clientY < rect.top + EDGE_ZONE){
+    speed = -MAX_SCROLL_SPEED * Math.min(1, (rect.top + EDGE_ZONE - clientY) / EDGE_ZONE);
+  } else if(clientY > rect.bottom - EDGE_ZONE){
+    speed = MAX_SCROLL_SPEED * Math.min(1, (clientY - (rect.bottom - EDGE_ZONE)) / EDGE_ZONE);
+  }
+  state.dragging.autoScrollSpeed = speed;
+  if(speed !== 0 && !state.autoScrollRAF){
+    state.autoScrollRAF = requestAnimationFrame(autoScrollStep);
+  }
+}
+function autoScrollStep(){
+  const d = state.dragging;
+  if(!d || !d.autoScrollSpeed){ state.autoScrollRAF = null; return; }
+  $gameScroll.scrollTop += d.autoScrollSpeed;
+  updateHoverHighlight(d.lastX, d.lastY, d.chipEl);
+  state.autoScrollRAF = requestAnimationFrame(autoScrollStep);
+}
+function stopAutoScroll(){
+  if(state.autoScrollRAF){ cancelAnimationFrame(state.autoScrollRAF); state.autoScrollRAF = null; }
+}
+
+function onPointerMove(e){
+  const d = state.dragging;
+  if(!d || e.pointerId !== d.pointerId) return;
+  d.chipEl.style.left = (e.clientX - d.offsetX) + 'px';
+  d.chipEl.style.top = (e.clientY - d.offsetY) + 'px';
+  d.lastX = e.clientX; d.lastY = e.clientY;
+
+  if(!d.moved){
+    const dist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+    if(dist > TAP_THRESHOLD) d.moved = true;
+  }
+
+  updateHoverHighlight(e.clientX, e.clientY, d.chipEl);
+  updateAutoScroll(e.clientY);
+}
+
+function onPointerUp(e){
+  const d = state.dragging;
+  if(!d || e.pointerId !== d.pointerId) return;
+
+  d.chipEl.removeEventListener('pointermove', onPointerMove);
+  d.chipEl.removeEventListener('pointerup', onPointerUp);
+  d.chipEl.removeEventListener('pointercancel', onPointerUp);
+  stopAutoScroll();
+
+  d.chipEl.style.visibility = 'hidden';
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  d.chipEl.style.visibility = 'visible';
+  const overCard = under && under.closest ? under.closest('.topic-card') : null;
+  $topicGrid.querySelectorAll('.topic-card.drag-over').forEach(c=>c.classList.remove('drag-over'));
+
+  // trả chip về tray tại vị trí placeholder
+  d.chipEl.classList.remove('dragging');
+  d.chipEl.style.position = '';
+  d.chipEl.style.left = ''; d.chipEl.style.top = ''; d.chipEl.style.width = '';
+  d.placeholder.parentNode.insertBefore(d.chipEl, d.placeholder);
+  d.placeholder.remove();
+
+  state.dragging = null;
+
+  if(!d.moved){
+    // Không di chuyển đáng kể → coi như một cú CHẠM-CHỌN (tap), không phải kéo-thả.
+    // Cách này thay thế cho việc dựa vào sự kiện 'click', vốn có thể bị trình duyệt
+    // chặn khi pointerdown đã gọi preventDefault().
+    onChipTap(d.taskId, d.chipEl);
+    return;
+  }
+
+  if(overCard && !overCard.classList.contains('filled')){
+    attemptMatch(d.taskId, overCard.dataset.id, d.chipEl);
+  }
+}
+
+/* =========================================================
+   ROUND / GAME COMPLETION
+   ========================================================= */
+function computeStars(mistakes){
+  if(mistakes === 0) return 3;
+  if(mistakes <= 2) return 2;
+  return 1;
+}
+function starString(n){
+  return '⭐'.repeat(n) + '☆'.repeat(3-n);
+}
+
+function onRoundComplete(){
+  state.roundTimes.push(state.elapsedMs - state.roundStartMs);
+  updateDots();
+
+  if(state.roundIndex === ROUNDS.length - 1){
+    onGameComplete();
+    return;
+  }
+
+  const stars = computeStars(state.mistakesThisRound);
+  el('roundDoneTitle').textContent = `Hoàn thành ${currentRound().label}!`;
+  el('roundStars').textContent = starString(stars);
+  el('roundTime').textContent = fmtTime(state.roundTimes[state.roundTimes.length-1]);
+  el('roundMistakes').textContent = state.mistakesThisRound;
+  soundComplete();
+  el('overlayRound').classList.add('active');
+}
+
+el('btnNextRound').addEventListener('click', ()=>{
+  el('overlayRound').classList.remove('active');
+  state.roundIndex++;
+  renderRound();
+});
+
+function onGameComplete(){
+  stopTimer();
+  triggerConfetti();
+  soundComplete();
+
+  const totalTasks = ROUNDS.reduce((s,r)=>s+r.topics.length,0);
+  const totalAttempts = totalTasks + state.totalMistakes;
+  const accuracy = Math.round((totalTasks/totalAttempts)*100);
+  const stars = computeStars(state.totalMistakes <= 1 ? state.totalMistakes : (state.totalMistakes<=4?2:6));
+
+  el('finalTime').textContent = fmtTime(state.elapsedMs);
+  el('finalMistakes').textContent = state.totalMistakes;
+  el('finalAccuracy').textContent = accuracy + '%';
+  el('finalStars').textContent = starString(computeStars(state.totalMistakes<=1?0:(state.totalMistakes<=5?1:2)) || 1);
+  // dùng thang sao đơn giản theo tổng lỗi
+  const totalStars = state.totalMistakes===0?3:(state.totalMistakes<=4?2:1);
+  el('finalStars').textContent = starString(totalStars);
+
+  el('overlayFinal').classList.add('active');
+}
+
+/* =========================================================
+   DETAIL / SUMMARY OVERLAYS
+   ========================================================= */
+function openDetail(title, text){
+  el('detailTitle').textContent = title;
+  el('detailBody').textContent = text;
+  el('overlayDetail').classList.add('active');
+}
+el('btnCloseDetail').addEventListener('click', ()=> el('overlayDetail').classList.remove('active'));
+
+function renderSummary(){
+  const list = el('summaryList');
+  list.innerHTML = '';
+  ROUNDS.forEach(r=>{
+    r.topics.forEach(t=>{
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      item.innerHTML = `<span class="s-buoi">${r.label}</span>
+        <div class="s-topic">${t.topic}</div>
+        <div class="s-task">${t.task}</div>`;
+      list.appendChild(item);
+    });
+  });
+}
+el('btnViewSummary').addEventListener('click', ()=>{
+  renderSummary();
+  el('overlayFinal').classList.remove('active');
+  el('overlaySummary').classList.add('active');
+});
+el('btnCloseSummary').addEventListener('click', ()=> el('overlaySummary').classList.remove('active'));
+
+/* =========================================================
+   INTRO / MODE / NAV
+   ========================================================= */
+el('modePicker').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.mode-btn');
+  if(!btn) return;
+  el('modePicker').querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.mode = btn.dataset.mode;
+});
+
+el('btnHowDrag').addEventListener('click', ()=> el('overlayHowDrag').classList.add('active'));
+el('btnCloseHowDrag').addEventListener('click', ()=> el('overlayHowDrag').classList.remove('active'));
+
+function resetGameState(){
+  state.roundIndex = 0;
+  state.matchedIds = new Set();
+  state.mistakesThisRound = 0;
+  state.totalMistakes = 0;
+  state.elapsedMs = 0;
+  state.roundTimes = [];
+  state.selectedChipId = null;
+}
+
+el('btnStart').addEventListener('click', ()=>{
+  resetGameState();
+  showScreen('screen-game');
+  renderRound();
+  if(state.mode === 'thi'){ startTimer(); }
+  else { el('timerDisplay').textContent = '--:--'; stopTimer(); }
+});
+
+el('btnHome').addEventListener('click', ()=>{
+  stopTimer();
+  showScreen('screen-intro');
+});
+
+el('btnReplay').addEventListener('click', ()=>{
+  el('overlayFinal').classList.remove('active');
+  resetGameState();
+  showScreen('screen-game');
+  renderRound();
+  if(state.mode === 'thi'){ startTimer(); }
+});
+
+el('btnSound').addEventListener('click', function(){
+  state.soundOn = !state.soundOn;
+  this.textContent = state.soundOn ? '🔊' : '🔇';
+});
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  el(id).classList.add('active');
+}
+
+/* Ngăn double-tap zoom & pull-to-refresh gây khó chịu khi thao tác nhanh */
+document.addEventListener('dblclick', (e)=> e.preventDefault());
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(e){
+  const now = Date.now();
+  if(now - lastTouchEnd <= 300){ e.preventDefault(); }
+  lastTouchEnd = now;
+}, { passive:false });
+
+</script>
+</body>
+</html>
